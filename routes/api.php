@@ -1,9 +1,13 @@
 <?php
 
-use Illuminate\Http\Request;
-use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\TransactionController;
 
+use App\Http\Controllers\CategoryController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+
 
 
 Route::get('/user', function (Request $request) {
@@ -11,5 +15,15 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-Route::apiResource('categories', CategoryController::class);
+Route::group(['middleware' => ['auth:sanctum']], function () {
+    Route::apiResource('categories', CategoryController::class);
+Route::apiResource('transactions', TransactionController::class);
+
+});
+
+Route::post('/auth/register', [AuthController::class, 'register']);
+
+Route::post('/auth/login', [AuthController::class, 'login']);
+
+Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
